@@ -2,36 +2,98 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>황금알을 낳는 거위 - V2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>황금알 거위 - 모바일 최적화</title>
     <style>
-        body { font-family: 'Arial', sans-serif; background-color: #fff9e6; text-align: center; user-select: none; overflow: hidden; }
-        #game-container { max-width: 500px; margin: 50px auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; z-index: 10; }
-        #money-display { font-size: 2.5rem; color: #d4af37; font-weight: bold; margin-bottom: 20px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
-        
-        /* 거위 스타일 */
-        #goose-container { position: relative; display: inline-block; margin: 20px 0; }
-        #goose { font-size: 120px; cursor: pointer; transition: transform 0.1s; display: block; }
-        #goose:active { transform: scale(0.8); }
-        
-        /* 튀어나오는 알 효과 */
-        .egg-effect { 
-            position: fixed; 
-            font-size: 30px; 
-            pointer-events: none; 
-            z-index: 100;
-            animation: shootOut 0.8s ease-out forwards; 
+        /* 기본 설정: 더블 클릭 확대 방지 및 스크롤 방지 */
+        * { 
+            touch-action: manipulation; /* 더블 탭 확대 방지 핵심 */
+            -webkit-tap-highlight-color: transparent; /* 터치 시 파란 박스 제거 */
+            box-sizing: border-box;
         }
 
+        body { 
+            font-family: 'Arial', sans-serif; 
+            background-color: #fff9e6; 
+            text-align: center; 
+            user-select: none; 
+            overflow: hidden; /* 화면 밖으로 알이 나갈 때 스크롤 생김 방지 */
+            margin: 0;
+            padding: 10px;
+        }
+
+        #game-container { 
+            width: 100%;
+            max-width: 450px; 
+            margin: 10px auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 30px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+        }
+
+        #money-display { 
+            font-size: 2.2rem; 
+            color: #d4af37; 
+            font-weight: bold; 
+            margin-bottom: 10px; 
+            word-break: break-all;
+        }
+        
+        #goose { 
+            font-size: clamp(80px, 25vw, 130px); /* 화면 크기에 따라 거위 크기 조절 */
+            cursor: pointer; 
+            transition: transform 0.05s; 
+            display: inline-block; 
+            margin: 10px 0; 
+        }
+        #goose:active { transform: scale(0.85); }
+        
+        .stats { 
+            background: #fffcf0; 
+            padding: 12px; 
+            border-radius: 15px; 
+            margin: 15px 0; 
+            display: flex; 
+            justify-content: space-around; 
+            border: 2px solid #ffeeba;
+            font-size: 0.9rem;
+        }
+
+        .shop-item { 
+            border: 1px solid #eee; 
+            padding: 10px; 
+            margin-bottom: 8px; 
+            border-radius: 12px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: #fafafa;
+        }
+        
+        .shop-info { text-align: left; }
+        .shop-info strong { font-size: 0.9rem; }
+        .shop-info small { font-size: 0.75rem; color: #666; }
+
+        button { 
+            background: #ffd700; 
+            border: none; 
+            padding: 8px 12px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 0.85rem;
+            box-shadow: 0 3px 0 #cdaa00;
+        }
+        button:active { transform: translateY(2px); box-shadow: 0 1px 0 #cdaa00; }
+        button:disabled { background: #ddd; color: #888; cursor: not-allowed; box-shadow: none; transform: none; }
+        
+        /* 알 날아가는 효과 */
+        .egg-effect { position: fixed; font-size: 25px; pointer-events: none; z-index: 100; animation: shootOut 0.8s ease-out forwards; }
         @keyframes shootOut {
             0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
             100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.5) rotate(360deg); opacity: 0; }
         }
-
-        .stats { background: #fff3cd; padding: 15px; border-radius: 10px; margin: 20px 0; display: flex; justify-content: space-around; border: 1px solid #ffeeba; }
-        .shop-item { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
-        button { background: #ffd700; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 #b89600; }
-        button:active { transform: translateY(3px); box-shadow: none; }
-        button:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; }
     </style>
 </head>
 <body>
@@ -39,105 +101,106 @@
 <div id="game-container">
     <h1>🦢 황금알 거위</h1>
     <div id="money-display">0 Gold</div>
-    
-    <div id="goose-container">
-        <div id="goose">🦢</div>
-    </div>
+    <div id="goose">🦢</div>
     
     <div class="stats">
-        <div>클릭당: <span id="click-power">10</span></div>
-        <div>초당 수익: <span id="auto-income">0</span></div>
+        <div>클릭: <span id="click-power-ui">10</span></div>
+        <div>초당: <span id="auto-income-ui">0</span></div>
     </div>
 
     <div id="shop">
         <div class="shop-item">
-            <div><strong>🌾 프리미엄 사료</strong><br><small>수익 +10</small></div>
-            <button onclick="buyUpgrade('feed')">가격: <span id="feed-cost">100</span>G</button>
+            <div class="shop-info"><strong>🌾 프리미엄 사료</strong><br><small>클릭 수익 증가</small></div>
+            <button id="btn-feed" onclick="buyUpgrade('feed')"><span id="feed-cost-ui">100</span>G</button>
         </div>
         <div class="shop-item">
-            <div><strong>🤖 자동 부화기</strong><br><small>초당 수익 +20</small></div>
-            <button onclick="buyUpgrade('auto')">가격: <span id="auto-cost">500</span>G</button>
+            <div class="shop-info"><strong>🤖 자동 부화기</strong><br><small>1초마다 자동 수익</small></div>
+            <button id="btn-auto" onclick="buyUpgrade('auto')"><span id="auto-cost-ui">500</span>G</button>
         </div>
+        <button onclick="resetGame()" style="background:#ff6b6b; color:white; margin-top:10px; font-size:11px; box-shadow: 0 3px 0 #cc5555; width: 100%;">진행 상황 초기화</button>
     </div>
 </div>
 
 <script>
-    let gold = 0;
-    let clickPower = 10;
-    let autoIncome = 0;
-    let feedCost = 100;
-    let autoCost = 500;
+    let gold = 0, clickPower = 10, autoIncome = 0, feedCost = 100, autoCost = 500;
 
-    const goose = document.getElementById('goose');
-    const moneyDisplay = document.getElementById('money-display');
-
-    goose.onclick = (e) => {
-        updateGold(clickPower);
-        
-        // 클릭 시 무조건 알 하나 생성
-        spawnEgg(e.clientX, e.clientY, "🥚");
-
-        // 10% 확률로 황금알 잭팟 효과
-        if(Math.random() < 0.1) {
-            updateGold(clickPower * 5);
-            for(let i=0; i<5; i++) { // 황금알 5개가 사방으로 튐
-                setTimeout(() => spawnEgg(e.clientX, e.clientY, "✨", true), i * 50);
-            }
+    function loadGame() {
+        const saved = localStorage.getItem('gooseGameSaveV4');
+        if (saved) {
+            const data = JSON.parse(saved);
+            Object.assign(this, data); // 저장된 데이터를 변수에 덮어씌움
+            gold = data.gold; clickPower = data.clickPower; autoIncome = data.autoIncome;
+            feedCost = data.feedCost; autoCost = data.autoCost;
         }
-    };
-
-    function updateGold(amount) {
-        gold += amount;
-        moneyDisplay.innerText = gold.toLocaleString() + " Gold";
-        checkButtons();
+        refreshUI();
     }
 
-    function spawnEgg(startX, startY, icon, isGolden = false) {
+    function saveGame() {
+        const data = { gold, clickPower, autoIncome, feedCost, autoCost };
+        localStorage.setItem('gooseGameSaveV4', JSON.stringify(data));
+    }
+
+    function refreshUI() {
+        document.getElementById('money-display').innerText = Math.floor(gold).toLocaleString() + " G";
+        document.getElementById('click-power-ui').innerText = clickPower;
+        document.getElementById('auto-income-ui').innerText = autoIncome;
+        document.getElementById('feed-cost-ui').innerText = feedCost;
+        document.getElementById('auto-cost-ui').innerText = autoCost;
+        document.getElementById('btn-feed').disabled = (gold < feedCost);
+        document.getElementById('btn-auto').disabled = (gold < autoCost);
+    }
+
+    // 거위 터치 (모바일 대응을 위해 touchstart와 mousedown 혼용 방지 필요하지만 여기선 간단히 클릭으로 유지)
+    document.getElementById('goose').addEventListener('pointerdown', (e) => {
+        gold += clickPower;
+        spawnEgg(e.clientX, e.clientY, "🥚");
+        if(Math.random() < 0.1) {
+            gold += (clickPower * 5);
+            for(let i=0; i<5; i++) spawnEgg(e.clientX, e.clientY, "✨", true);
+        }
+        refreshUI();
+        saveGame();
+    });
+
+    function buyUpgrade(type) {
+        if(type === 'feed' && gold >= feedCost) {
+            gold -= feedCost; clickPower += 10; feedCost = Math.floor(feedCost * 1.5);
+        } else if(type === 'auto' && gold >= autoCost) {
+            gold -= autoCost; autoIncome += 20; autoCost = Math.floor(autoCost * 1.7);
+        }
+        refreshUI();
+        saveGame();
+    }
+
+    function spawnEgg(x, y, icon, isGolden = false) {
         const egg = document.createElement('div');
         egg.className = 'egg-effect';
         egg.innerText = isGolden ? "🥚" : icon;
         if(isGolden) egg.style.filter = "drop-shadow(0 0 5px gold)";
-        
-        // 랜덤한 방향 설정 (CSS 변수로 전달)
-        const xSide = (Math.random() - 0.5) * 400;
-        const ySide = -Math.random() * 300 - 50;
-        egg.style.setProperty('--x', `${xSide}px`);
-        egg.style.setProperty('--y', `${ySide}px`);
-        
-        egg.style.left = startX + 'px';
-        egg.style.top = startY + 'px';
-        
+        egg.style.setProperty('--x', `${(Math.random() - 0.5) * 300}px`);
+        egg.style.setProperty('--y', `${-Math.random() * 200 - 100}px`);
+        egg.style.left = x + 'px';
+        egg.style.top = y + 'px';
         document.body.appendChild(egg);
         setTimeout(() => egg.remove(), 800);
     }
 
-    function buyUpgrade(type) {
-        if(type === 'feed' && gold >= feedCost) {
-            gold -= feedCost;
-            clickPower += 10;
-            feedCost = Math.floor(feedCost * 1.6);
-            document.getElementById('feed-cost').innerText = feedCost;
-            document.getElementById('click-power').innerText = clickPower;
-        } else if(type === 'auto' && gold >= autoCost) {
-            gold -= autoCost;
-            autoIncome += 20;
-            autoCost = Math.floor(autoCost * 1.8);
-            document.getElementById('auto-cost').innerText = autoCost;
-            document.getElementById('auto-income').innerText = autoIncome;
+    function resetGame() {
+        if(confirm("모든 데이터를 지울까요?")) {
+            localStorage.removeItem('gooseGameSaveV4');
+            location.reload();
         }
-        updateGold(0);
-    }
-
-    function checkButtons() {
-        document.querySelectorAll('button').forEach(btn => {
-            const cost = parseInt(btn.innerText.replace(/[^0-9]/g, ""));
-            btn.disabled = gold < cost;
-        });
     }
 
     setInterval(() => {
-        if(autoIncome > 0) updateGold(autoIncome);
+        if(autoIncome > 0) {
+            gold += autoIncome;
+            refreshUI();
+            saveGame();
+        }
     }, 1000);
+
+    window.onload = loadGame;
 </script>
 
 </body>
